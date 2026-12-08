@@ -3,24 +3,37 @@
  */
 package ru.vedmetskii;
 
+import java.io.IOException;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.layout.StackPane;
-import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
 public class App extends Application {
+  private static final Logger LOGGER = LogManager.getLogger();
+
   public String getGreeting() {
     return "Hello World!";
   }
 
   public void start(Stage stage) {
-    StackPane root = new StackPane(new Text(getGreeting()));
-    Scene scene = new Scene(root, 300, 300);
-
-    stage.setTitle("JavaFX App");
-    stage.setScene(scene);
-    stage.show();
+    try {
+      var scene = getScene();
+      stage.setTitle("JavaFX App");
+      stage.setScene(scene);
+      LOGGER.info("App is initialized");
+      stage.show();
+    } catch (Exception e) {
+      LOGGER.error("Application is end with expention.", e);
+      System.exit(1);
+    }
   }
 
+  private Scene getScene() throws IOException {
+    return FXMLLoader.load(App.class.getResource("/views/main.fxml"));
+  }
 }

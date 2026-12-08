@@ -2,12 +2,11 @@
 
 <?import javafx.scene.Scene?>
 <?import javafx.scene.layout.AnchorPane?>
-<?import javafx.stage.Stage?>
+<?import javafx.scene.text.Text?>
 
-<Stage xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
-    <scene>
-        <Scene>
-            <AnchorPane prefHeight="299.0" prefWidth="374.0" />
-        </Scene>
-    </scene>
-</Stage>
+<Scene xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
+    <AnchorPane prefHeight="299.0" prefWidth="374.0">
+      <children>
+         <Text layoutX="215.0" layoutY="141.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Hello" />
+      </children></AnchorPane>
+</Scene>

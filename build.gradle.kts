@@ -25,6 +25,7 @@ dependencies {
 
     implementation("org.apache.logging.log4j:log4j-api:2.12.4")
     implementation("org.apache.logging.log4j:log4j-core:2.12.4")
+    runtimeOnly("com.fasterxml.jackson.core:jackson-databind:2.19.2")
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
