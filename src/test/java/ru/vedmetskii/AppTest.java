@@ -3,12 +3,18 @@
  */
 package ru.vedmetskii;
 
-import org.junit.Test;
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.Test;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class AppTest {
-    @Test public void appHasAGreeting() {
-        App classUnderTest = new App();
-        assertNotNull("app should have a greeting", classUnderTest.getGreeting());
-    }
+  private static final Logger LOGGER = LogManager.getLogger();
+
+  @Test
+  public void appHasAGreeting() {
+    LOGGER.debug("Test");
+    assertEquals(5, 4);
+  }
 }

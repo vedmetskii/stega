@@ -8,6 +8,7 @@
 plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
     application
+    java
     id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
@@ -18,7 +19,8 @@ repositories {
 
 dependencies {
     // Use JUnit test framework.
-    testImplementation(libs.junit)
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 
     // This dependency is used by the application.
     implementation(libs.guava)
@@ -51,5 +53,13 @@ tasks.jar {
         attributes(
             "Main-Class" to "ru.vedmetskii.App",
         )
+    }
+}
+
+tasks.test {
+    useJUnitPlatform()
+
+    testLogging {
+        showStandardStreams = true
     }
 }
