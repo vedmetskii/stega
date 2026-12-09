@@ -16,21 +16,21 @@ import javafx.stage.Stage;
 public class App extends Application {
   private static final Logger LOGGER = LogManager.getLogger();
 
-  public String getGreeting() {
-    return "Hello World!";
-  }
-
   public void start(Stage stage) {
     try {
-      var scene = getScene();
-      stage.setTitle("JavaFX App");
-      stage.setScene(scene);
-      LOGGER.info("App is initialized");
+      init(stage);
       stage.show();
     } catch (Exception e) {
       LOGGER.error("Application is end with expention.", e);
       System.exit(1);
     }
+  }
+
+  private void init(Stage stage) throws IOException {
+    var scene = getScene();
+    stage.setTitle("Stega v0.1.0");
+    stage.setScene(scene);
+    LOGGER.info("App is initialized");
   }
 
   private Scene getScene() throws IOException {
