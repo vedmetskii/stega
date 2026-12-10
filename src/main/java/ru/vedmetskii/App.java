@@ -29,6 +29,9 @@ public class App extends Application {
   private void init(Stage stage) throws IOException {
     var scene = getScene();
     stage.setTitle("Stega v0.1.0");
+    stage.setHeight(700);
+    stage.setWidth(950);
+    stage.setResizable(false);
     stage.setScene(scene);
     LOGGER.info("App is initialized");
   }

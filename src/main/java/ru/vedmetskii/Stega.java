@@ -1,7 +1,6 @@
 package ru.vedmetskii;
 
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.util.stream.Stream;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -12,8 +11,7 @@ import org.apache.logging.log4j.Logger;
 public class Stega {
   private static final Logger LOGGER = LogManager.getLogger();
 
-  public static void stega(InputStream iStream, OutputStream oStream, String text) {
-    LOGGER.debug("Start proceed");
-    return;
+  public static Stream<Byte> tmp(Stream<Byte> iStream, String text) {
+    return iStream;
   }
 }
