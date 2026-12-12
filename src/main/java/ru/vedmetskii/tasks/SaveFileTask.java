@@ -8,6 +8,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -44,14 +45,21 @@ public class SaveFileTask extends Task<String> {
     batchSize = Math.max(1, max / 10);
 
     try (OutputStream oStream = new BufferedOutputStream(new FileOutputStream(outputFile));) {
+      Supplier<Stream<Byte>> sByte = () -> {
+        try {
+          return getFileAsByteStream();
+        } catch (IOException e) {
+          throw new UncheckedIOException(e);
+        }
+      };
       writeBytesToFileFromStream(
-          getFileAsByteStream()
+          sByte.get()
               .limit(startFile),
           oStream);
 
       writeBytesToFileFromStream(
           Stega.tmp(
-              getFileAsByteStream().skip(startFile),
+              sByte.get(),
               inputText),
           oStream);
     } catch (IOException e) {
