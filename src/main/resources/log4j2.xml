@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Configuration status="OFF">
+<Configuration status="WARN">
   <Appenders>
     <Console name="Console" target="SYSTEM_OUT">
-      <JSONLayout compact="true" eventEol="true" properties="true" stacktraceAsString="true"/>
+      <PatternLayout pattern="%d{HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n"/>
     </Console>
 
-    <File name="LogFile" fileName="stega.log">
-      <JSONLayout compact="true" eventEol="true"  properties="true" stacktraceAsString="true"/>
+    <File name="LogFile" fileName="stega.log" append="true">
+      <JsonTemplateLayout />
     </File>
   </Appenders>
   <Loggers>

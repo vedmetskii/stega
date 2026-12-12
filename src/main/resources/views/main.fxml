@@ -27,12 +27,12 @@
             <children>
                <ImageView fx:id="inputImageView" fitHeight="349.0" fitWidth="317.0" pickOnBounds="true" preserveRatio="true" />
                <ImageView fx:id="outputImageView" fitHeight="334.0" fitWidth="316.0" pickOnBounds="true" preserveRatio="true" GridPane.rowIndex="1" />
-               <ImageView fx:id="inputImageViewByte" fitHeight="349.0" fitWidth="317.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="1" />
-               <ImageView fx:id="outputImageViewByte" fitHeight="337.0" fitWidth="317.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+               <ImageView fx:id="inputImageViewBytes" fitHeight="349.0" fitWidth="317.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="1" />
+               <ImageView fx:id="outputImageViewBytes" fitHeight="337.0" fitWidth="317.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="1" GridPane.rowIndex="1" />
             </children>
          </GridPane>
          <TextArea fx:id="inputText" layoutX="22.0" layoutY="126.0" prefHeight="394.0" prefWidth="270.0" />
-         <Button fx:id="OpenButton" layoutX="22.0" layoutY="44.0" mnemonicParsing="false" onAction="#openButtonClick" prefHeight="60.0" prefWidth="270.0" text="Upload" />
+         <Button fx:id="openButton" layoutX="22.0" layoutY="44.0" mnemonicParsing="false" onAction="#openButtonClick" prefHeight="60.0" prefWidth="270.0" text="Upload" />
          <ProgressBar fx:id="progressBar" layoutX="22.0" layoutY="603.0" prefHeight="20.0" prefWidth="270.0" progress="0.0" />
          <Label fx:id="savedLabel" layoutX="123.0" layoutY="633.0" prefHeight="29.0" prefWidth="68.0" text="Saved!" visible="false" />
       </children></AnchorPane>

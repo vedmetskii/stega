@@ -19,21 +19,19 @@ repositories {
 
 dependencies {
     // Use JUnit test framework.
-    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 
-    // This dependency is used by the application.
-    implementation(libs.guava)
-
-    implementation("org.apache.logging.log4j:log4j-api:2.12.4")
-    implementation("org.apache.logging.log4j:log4j-core:2.12.4")
-    runtimeOnly("com.fasterxml.jackson.core:jackson-databind:2.19.2")
+    implementation(platform(libs.log4j.bom))
+    implementation(libs.log4j.api)
+    implementation(libs.log4j.core)
+    runtimeOnly(libs.log4j.layout.template.json)
 }
 
-// Apply a specific Java toolchain to ease working on different environments.
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(26)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
