@@ -1,4 +1,4 @@
-package ru.vedmetskii;
+package ru.vedmetskii.tasks;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -18,6 +18,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javafx.concurrent.Task;
+import ru.vedmetskii.alg.Stega;
 import ru.vedmetskii.exceptions.FileNotSupported;
 
 /**

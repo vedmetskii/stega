@@ -1,4 +1,4 @@
-package ru.vedmetskii;
+package ru.vedmetskii.services;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -7,6 +7,8 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.concurrent.Service;
 import javafx.concurrent.Task;
+
+import ru.vedmetskii.tasks.SaveFileTask;
 
 /**
  * SaveFileService

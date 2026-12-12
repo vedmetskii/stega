@@ -1,4 +1,4 @@
-package ru.vedmetskii;
+package ru.vedmetskii.alg;
 
 import java.util.stream.Stream;
 
