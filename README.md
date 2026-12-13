@@ -4,16 +4,16 @@
 
 ## Основные команды для работы с репозиторием
 
-В репозитории используется gradle.
+В репозитории используется gradlew.
 Но так же есть надстройка в виде Just для упращения запуска комманд.
-В дальнейшем будет приводится команда как Just, так и gradle.
+В дальнейшем будет приводится команда как Just, так и gradlew.
 
 ### Показ всех возможных команд
 
 ```bash
 just
 # или
-gradle tasks
+./gradlew tasks
 ```
 
 ### Сборка проекта
@@ -21,7 +21,7 @@ gradle tasks
 ```bash
 just build
 # или
-gradle jar
+./gradlew jar
 ```
 
 ### Запуск проекта
@@ -29,7 +29,7 @@ gradle jar
 ```bash
 just run
 # или
-gradle run
+./gradlew run
 ```
 
 ### Запуск тестов
@@ -37,7 +37,7 @@ gradle run
 ```bash
 just test
 # или
-gradle test
+./gradlew test
 ```
 
 ### Запуск проверок
@@ -45,5 +45,13 @@ gradle test
 ```bash
 just check
 # или
-gradle check
+./gradlew check
+```
+
+### Сборка документации
+
+```bash
+just doc
+# или
+./gradlew javadoc
 ```

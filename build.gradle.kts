@@ -61,3 +61,15 @@ tasks.test {
         showStandardStreams = true
     }
 }
+
+// Генерация документации: `gradle javadoc` -> build/docs/javadoc/index.html
+tasks.javadoc {
+    // Документация на русском, поэтому нужна UTF-8 и отключённый доклинт.
+    (options as StandardJavadocDocletOptions).apply {
+        encoding = "UTF-8"
+        charSet = "UTF-8"
+        addStringOption("Xdoclint:none", "-quiet")
+        links("https://docs.oracle.com/en/java/javase/25/docs/api/")
+        links("https://openjfx.io/javadoc/25/")
+    }
+}

@@ -26,3 +26,7 @@ test:
 [doc("Запуск проверок")]
 check:
   ./gradlew check
+
+[doc("Сборка документации")]
+doc:
+  ./gradlew javadoc

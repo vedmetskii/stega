@@ -24,44 +24,104 @@ import ru.vedmetskii.services.ImageBuilderService;
 import ru.vedmetskii.services.SaveFileService;
 
 /**
- * MainController
+ * Контроллер главного окна.
+ *
+ * <p>Связывает элементы интерфейса из {@code /views/main.fxml} с тремя сервисами:
+ *
+ * <ul>
+ *   <li>{@link #saveFileService} — встраивание текста и запись результата;</li>
+ *   <li>{@link #inputImageBuilder} — картинка «плоскости бит» исходного файла;</li>
+ *   <li>{@link #outputImageBuilder} — картинка «плоскости бит» результата.</li>
+ * </ul>
+ *
+ * <h2>Поток работы пользователя</h2>
+ *
+ * <ol>
+ *   <li><b>Upload</b> — выбор исходного BMP. Сразу после выбора запускается
+ *       построение картинки плоскости бит исходника и загружается обычное
+ *       изображение.</li>
+ *   <li><b>Ввод текста</b> в поле слева.</li>
+ *   <li><b>Save</b> — выбор места сохранения. Запускается встраивание; по
+ *       завершении показывается результат и строится картинка плоскости бит
+ *       результата.</li>
+ * </ol>
+ *
+ * <h2>Привязки</h2>
+ *
+ * <p>{@link #initialize()} выполняется один раз после инъекции {@code @FXML}-полей
+ * и до показа окна. Здесь выполняется всё, что должно произойти ровно один раз:
+ * настройка фильтров диалога, обработчики {@code onSucceeded}/{@code onFailed} и
+ * привязки свойств. Перепривязка в обработчике кнопки была бы ошибкой: связанное
+ * свойство нельзя {@code set}, а повторный {@code bind} без {@code unbind}
+ * выбрасывает исключение.
+ *
+ * <h2>Потоки</h2>
+ *
+ * <p>Обработчики кнопок выполняются в JavaFX Application Thread и должны
+ * возвращаться быстро. Всё, что читает или пишет файлы, вынесено в
+ * {@link javafx.concurrent.Task}-и. Обработчики {@code onSucceeded} и
+ * {@code onFailed} также вызываются в FX-потоке, поэтому внутри них можно
+ * безопасно менять сцену и показывать диалоги.
  */
 public class MainController {
   private final FileChooser fileChooser = new FileChooser();
   private static final Logger LOGGER = LogManager.getLogger();
 
+  /** Последний выбранный исходный файл; {@code null}, пока файл не выбран. */
   private File inputFile = null;
+
+  /** Сервис встраивания текста. */
   private SaveFileService saveFileService = new SaveFileService();
+
+  /** Сервис построения плоскости бит для исходного файла. */
   private ImageBuilderService inputImageBuilder = new ImageBuilderService();
+
+  /** Сервис построения плоскости бит для результата. */
   private ImageBuilderService outputImageBuilder = new ImageBuilderService();
 
+  /** Кнопка выбора исходного файла. */
   @FXML
   private Button openButton;
 
+  /** Кнопка сохранения результата. */
   @FXML
   private Button saveButton;
 
+  /** Поле ввода текста, который будет встроен. */
   @FXML
   private TextArea inputText;
 
+  /** Изображение исходного файла. */
   @FXML
   private ImageView inputImageView;
 
+  /** Картинка плоскости младших бит исходного файла. */
   @FXML
   private ImageView inputImageViewBytes;
 
+  /** Изображение результата. */
   @FXML
   private ImageView outputImageView;
 
+  /** Картинка плоскости младших бит результата. */
   @FXML
   private ImageView outputImageViewBytes;
 
+  /** Надпись «Saved!», появляющаяся после успешной записи. */
   @FXML
   private Label savedLabel;
 
+  /** Шкала прогресса встраивания. */
   @FXML
   private ProgressBar progressBar;
 
+  /**
+   * Настраивает интерфейс: фильтры диалога, обработчики сервисов и привязки.
+   *
+   * <p>Вызывается {@code FXMLLoader} один раз, в FX-потоке, после заполнения
+   * полей {@code @FXML}. Все {@code bind} выполняются здесь, чтобы не
+   * перепривязывать свойства при каждом клике.
+   */
   @FXML
   public void initialize() {
     fileChooser.getExtensionFilters().add(
@@ -100,7 +160,7 @@ public class MainController {
     inputImageBuilder.setOnFailed(e -> {
       var exception = inputImageBuilder.getException();
       var alert = new Alert(AlertType.ERROR);
-      alert.setTitle("Ошибка отоброжения файла наименьших бит");
+      alert.setTitle("Ошибка отображения файла наименьших бит");
       alert.setContentText(exception.getMessage());
       alert.showAndWait();
     });
@@ -112,7 +172,7 @@ public class MainController {
     outputImageBuilder.setOnFailed(e -> {
       var exception = outputImageBuilder.getException();
       var alert = new Alert(AlertType.ERROR);
-      alert.setTitle("Ошибка отоброжения файла наименьших бит");
+      alert.setTitle("Ошибка отображения файла наименьших бит");
       alert.setContentText(exception.getMessage());
       alert.showAndWait();
     });
@@ -122,6 +182,15 @@ public class MainController {
     openButton.disableProperty().bind(saveFileService.runningProperty());
   }
 
+  /**
+   * Обработчик кнопки <b>Upload</b>: выбор файла и запуск построения плоскости бит.
+   *
+   * <p>Если пользователь закрыл диалог, состояние не меняется. После выбора файла
+   * запускается фоновое построение картинки плоскости бит ({@code .stega.bmp}
+   * рядом с исходником) и сразу загружается обычное изображение.
+   *
+   * @param event событие нажатия
+   */
   @FXML
   private void openButtonClick(ActionEvent event) {
     fileChooser.setTitle("Загрузить изображение");
@@ -138,6 +207,19 @@ public class MainController {
     inputImageView.setImage(new Image(inputFile.toURI().toString()));
   }
 
+  /**
+   * Обработчик кнопки <b>Save</b>: выбор места сохранения и запуск встраивания.
+   *
+   * <p>Проверяет два условия перед запуском: выбран ли исходный файл и выбрано ли
+   * место сохранения. В обоих случаях показывается диалог с объяснением — иначе
+   * клик выглядел бы как «ничего не произошло».
+   *
+   * <p>Параметры передаются в сервис <em>до</em> {@code restart()}: задача читает
+   * их в момент запуска.
+   *
+   * @param event событие нажатия
+   * @throws IOException не выбрасывается; объявлено для совместимости с FXML
+   */
   @FXML
   private void saveButtonClick(ActionEvent event) throws IOException {
     fileChooser.setTitle("Сохранить изображение");
@@ -164,7 +246,5 @@ public class MainController {
     saveFileService.setOutputFileUrl(outputFile.toPath().toString());
 
     saveFileService.restart();
-
   }
-
 }
