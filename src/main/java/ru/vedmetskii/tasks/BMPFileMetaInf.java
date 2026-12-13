@@ -14,6 +14,11 @@ import ru.vedmetskii.exceptions.FileNotSupported;
 public class BMPFileMetaInf {
   private long startPixelPos = 0;
   private long fileSize;
+  private int colorChanelByteSize = 1;
+
+  public int getColorChanelByteSize() {
+    return colorChanelByteSize;
+  }
 
   public long getFileSize() {
     return fileSize;
@@ -32,7 +37,7 @@ public class BMPFileMetaInf {
 
     fileSize = file.length();
 
-    var fileHeader = new byte[14];
+    byte[] fileHeader;
     try (InputStream iStream = new FileInputStream(file)) {
       fileHeader = iStream.readNBytes(14);
     } catch (IOException e) {

@@ -9,21 +9,19 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
 import javafx.concurrent.Task;
 import ru.vedmetskii.alg.LSB;
+import ru.vedmetskii.exceptions.SizeException;
 
 /**
  * SaveFileTask
  */
 public class SaveFileTask extends Task<String> {
-  private static final Logger LOGGER = LogManager.getLogger();
   File outputFile = null;
   File inputFile = null;
   String inputText = null;
@@ -44,6 +42,15 @@ public class SaveFileTask extends Task<String> {
     var startFile = fileMetaInf.getStartPixelPos();
     max = fileMetaInf.getFileSize();
     batchSize = Math.max(1, max / 50);
+    int k = fileMetaInf.getColorChanelByteSize();
+    long needSize = inputText.getBytes(StandardCharsets.UTF_8).length
+        * 8 * k
+        + 64 * k
+        + startFile;
+
+    if (needSize >= max) {
+      throw new SizeException("Файл слишком мал для такого текста");
+    }
 
     try (InputStream iStream = new BufferedInputStream(new FileInputStream(inputFile));
         OutputStream oStream = new BufferedOutputStream(new FileOutputStream(outputFile));) {
@@ -62,8 +69,8 @@ public class SaveFileTask extends Task<String> {
           oStream);
 
       writeBytesToFileFromStream(
-          new LSB()
-              .hide(sByte.get(), inputText),
+          LSB
+              .embed(sByte.get(), inputText, k),
           oStream);
     } catch (IOException e) {
       throw new UncheckedIOException(e);

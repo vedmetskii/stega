@@ -1,16 +1,13 @@
 package ru.vedmetskii.alg;
 
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
-
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 /**
  * Stega
  */
 public class LSB {
-  private static final Logger LOGGER = LogManager.getLogger();
 
   private static final byte[] metaInfo = {
       0x53, // S
@@ -18,48 +15,40 @@ public class LSB {
       0x45, // E
       0x47, // G
   };
-  private int c = 0;
 
-  public LSB() {
-  }
-
-  public Stream<Byte> hide(Stream<Byte> iStream, String text) {
+  public static Stream<Byte> embed(Stream<Byte> byteStream, String text, int k) {
     byte[] msg = (text).getBytes(StandardCharsets.UTF_8);
-    int msgBytesNum = msg.length;
-    var res = iStream.map(b -> {
-      byte newByte = b;
-      if (c >= msgBytesNum * 8 + 64) {
-        c++;
-        return newByte;
-      }
-      // Первые 8 байт под информацию об стенографии
-      if (c < 64) {
-        newByte = getMetaInfo(b, c, msgBytesNum);
-        c++;
-        return newByte;
-      }
-      byte secByte = msg[c / 8 - 8];
-      newByte = getUpdatedByte(b, c, secByte);
-      c++;
-      return newByte;
-    });
-    c = 0;
+    AtomicInteger index = new AtomicInteger();
+    Stream<Byte> res = byteStream
+        .map(b -> updateByte(msg, index.getAndIncrement(), b, k));
     return res;
   }
 
-  private static byte getMetaInfo(byte b, int c, int msgBytesNum) {
-    if (c < 32) {
-      byte ch = metaInfo[c / 8];
-      return getUpdatedByte(b, c, ch);
+  private static byte updateByte(byte[] msg, int ind, byte b, int k) {
+    int msgBytesNum = msg.length;
+    int i = ind / k;
+    if (i >= msgBytesNum * 8 + 64 || ind % k != 0) {
+      return b;
     }
-    byte x = (byte) (7 - (c - 32) / 8);
-    byte secByte = (byte) ((msgBytesNum >>> (8 * x)) & 0xFF);
-    return getUpdatedByte(b, c, secByte);
+    if (i < 64) {
+      return getMetaInfo(b, i, msgBytesNum);
+    }
+    byte secByte = msg[i / 8 - 8];
+    return getUpdatedByte(b, i, secByte);
   }
 
-  private static byte getUpdatedByte(byte b, int c, byte secByte) {
-    byte f = (byte) 0xFE;
-    byte x = (byte) ((secByte & (1 << (7 - c % 8))) == 0 ? 0 : 1);
-    return (byte) ((b & f) | x);
+  private static byte getMetaInfo(byte b, int i, int msgBytesNum) {
+    if (i < 32) {
+      byte secByte = metaInfo[i / 8];
+      return getUpdatedByte(b, i, secByte);
+    }
+    byte x = (byte) (3 - i / 8);
+    byte secByte = (byte) ((msgBytesNum >>> (8 * x)) & 0xFF);
+    return getUpdatedByte(b, i, secByte);
+  }
+
+  private static byte getUpdatedByte(byte b, int i, byte secByte) {
+    byte x = (byte) ((secByte & (1 << (7 - i % 8))) == 0 ? 0 : 1);
+    return (byte) ((b & 0xFE) | x);
   }
 }
