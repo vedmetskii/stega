@@ -9,7 +9,8 @@ plugins {
     // Apply the application plugin to add support for building a CLI application in Java.
     application
     java
-    id("org.openjfx.javafxplugin") version "0.1.0"
+    alias(libs.plugins.shadow)
+    alias(libs.plugins.javafx)
 }
 
 repositories {
@@ -54,6 +55,29 @@ tasks.jar {
     }
 }
 
+// Fat jar: `gradle shadowJar` -> build/libs/stega-<version>-all.jar
+tasks.shadowJar {
+    manifest {
+        attributes(
+            "Main-Class" to "ru.vedmetskii.Main",
+            "Enable-Native-Access" to "ALL-UNNAMED",
+        )
+    }
+
+    transform<com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer>()
+
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+    exclude(
+        "META-INF/*.SF",
+        "META-INF/*.DSA",
+        "META-INF/*.RSA",
+        "META-INF/INDEX.LIST",
+        "module-info.class",
+        "META-INF/versions/**/module-info.class",
+    )
+}
+
 tasks.test {
     useJUnitPlatform()
 
@@ -62,9 +86,7 @@ tasks.test {
     }
 }
 
-// Генерация документации: `gradle javadoc` -> build/docs/javadoc/index.html
 tasks.javadoc {
-    // Документация на русском, поэтому нужна UTF-8 и отключённый доклинт.
     (options as StandardJavadocDocletOptions).apply {
         encoding = "UTF-8"
         charSet = "UTF-8"

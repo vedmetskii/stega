@@ -4,6 +4,8 @@
 [versions]
 junit = "5.11.4"
 log4j = "2.25.6"
+shadow = "9.6.1"
+javafx = "0.1.0"
 
 [libraries]
 log4j-bom = { module = "org.apache.logging.log4j:log4j-bom", version.ref = "log4j" }
@@ -14,3 +16,7 @@ log4j-layout-template-json = { module = "org.apache.logging.log4j:log4j-layout-t
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+javafx = { id = "org.openjfx.javafxplugin", version.ref = "javafx" }
