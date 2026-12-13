@@ -2,9 +2,13 @@ package ru.vedmetskii.controllers;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import java.net.URI;
+import java.net.URISyntaxException;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -17,6 +21,7 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
+import ru.vedmetskii.services.ImageBuilderService;
 import ru.vedmetskii.services.SaveFileService;
 
 /**
@@ -28,6 +33,8 @@ public class MainController {
 
   private File inputFile = null;
   private SaveFileService saveFileService = new SaveFileService();
+  private ImageBuilderService inputImageBuilder = new ImageBuilderService();
+  private ImageBuilderService outputImageBuilder = new ImageBuilderService();
 
   @FXML
   private Button openButton;
@@ -65,6 +72,17 @@ public class MainController {
       LOGGER.debug("File updated");
       savedLabel.setVisible(true);
       outputImageView.setImage(new Image(saveFileService.getValue()));
+      try {
+        String file = new File(new URI(saveFileService.getValue())).toPath().toString();
+        outputImageBuilder.setInputFileUrl(file);
+        outputImageBuilder.setOutputFileUrl(file + ".stega.bmp");
+        outputImageBuilder.restart();
+      } catch (URISyntaxException exc) {
+        var alert = new Alert(AlertType.ERROR);
+        alert.setTitle("Ошибка обработки файла");
+        alert.setContentText("Ошибка получения выходного файла для сравнения");
+        alert.showAndWait();
+      }
     });
 
     saveFileService.setOnFailed(e -> {
@@ -75,6 +93,22 @@ public class MainController {
       alert.setContentText(exception.getMessage());
       alert.showAndWait();
     });
+
+    inputImageBuilder.setOnSucceeded(e -> {
+      inputImageViewBytes.setImage(new Image(inputImageBuilder.getValue()));
+    });
+
+    outputImageBuilder.setOnSucceeded(e -> {
+      outputImageViewBytes.setImage(new Image(outputImageBuilder.getValue()));
+    });
+
+    // outputImageBuilder.setOnFailed(e -> {
+    // var exception = outputImageBuilder.getException();
+    // var alert = new Alert(AlertType.ERROR);
+    // alert.setTitle("Ошибка обработки файла");
+    // alert.setContentText(exception.getMessage());
+    // alert.showAndWait();
+    // });
 
     progressBar.progressProperty().bind(saveFileService.progressProperty());
     saveButton.disableProperty().bind(saveFileService.runningProperty());
@@ -89,6 +123,10 @@ public class MainController {
     if (inputFile == null) {
       return;
     }
+
+    inputImageBuilder.setInputFileUrl(inputFile.toPath().toString());
+    inputImageBuilder.setOutputFileUrl(inputFile.toPath().toString() + ".stega.bmp");
+    inputImageBuilder.restart();
 
     inputImageView.setImage(new Image(inputFile.toURI().toString()));
   }
@@ -119,6 +157,7 @@ public class MainController {
     saveFileService.setOutputFileUrl(outputFile.toPath().toString());
 
     saveFileService.restart();
+
   }
 
 }
