@@ -48,7 +48,7 @@ public class SaveFileTask extends Task<String> {
         + 64 * k
         + startFile;
 
-    if (needSize >= max) {
+    if (needSize > max) {
       throw new SizeException("Файл слишком мал для такого текста");
     }
 

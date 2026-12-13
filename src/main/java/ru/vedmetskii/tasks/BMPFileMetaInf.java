@@ -5,6 +5,11 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.util.Arrays;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import ru.vedmetskii.exceptions.FileNotSupported;
 
@@ -12,9 +17,10 @@ import ru.vedmetskii.exceptions.FileNotSupported;
  * BMPFileMetaInf
  */
 public class BMPFileMetaInf {
-  private long startPixelPos = 0;
+  private static final Logger LOGGER = LogManager.getLogger();
+  private static final int colorChanelByteSize = 1;
+  private long startPixelPos;
   private long fileSize;
-  private int colorChanelByteSize = 1;
 
   public int getColorChanelByteSize() {
     return colorChanelByteSize;
@@ -37,19 +43,51 @@ public class BMPFileMetaInf {
 
     fileSize = file.length();
 
-    byte[] fileHeader;
     try (InputStream iStream = new FileInputStream(file)) {
-      fileHeader = iStream.readNBytes(14);
-    } catch (IOException e) {
-      throw new FileNotFoundException("Файл " + file.toURI().toString() + " не найден");
+      int headerMapSize = (int) parseHeader(iStream.readNBytes(18));
+      var biBitCount = getBiBitCount(headerMapSize, iStream.readNBytes(headerMapSize));
+      if (biBitCount != 24 && biBitCount != 32) {
+        throw new FileNotSupported("Файл не поддерживается, это не bmp изображение");
+      }
+    } catch (FileNotFoundException e) {
+      throw e;
+    } catch (FileNotSupported e) {
+      throw e;
     }
+  }
 
-    if (fileHeader.length < 14 || fileHeader[0] != 0x42 || fileHeader[1] != 0x4d) {
+  private long parseHeader(byte[] fileHeader) throws FileNotSupported {
+    if (fileHeader.length < 18 || fileHeader[0] != 0x42 || fileHeader[1] != 0x4d) {
       throw new FileNotSupported("Файл не поддерживается, это не bmp изображение");
     }
 
-    for (int i = 10; i < 14; i++) {
-      startPixelPos += (long) (fileHeader[i] & 255) << (8 * (i - 10));
+    startPixelPos = byteArrayToLong(Arrays.copyOfRange(fileHeader, 10, 14));
+
+    long headerMapSize = byteArrayToLong(fileHeader);
+
+    return headerMapSize;
+  }
+
+  private long byteArrayToLong(byte[] input) {
+    var res = 0;
+    for (int i = 0; i < input.length; i++) {
+      res += (long) (input[i] & 255) << (8 * i);
     }
+    return res;
+  }
+
+  private int getBiBitCount(int headerMapSize, byte[] headerMap) throws FileNotSupported {
+    if (headerMap.length < headerMapSize) {
+      throw new FileNotSupported("Файл не поддерживается, это не bmp изображение");
+    }
+    int fId = 0;
+    if (headerMapSize == 12) {
+      fId = 6;
+    } else if (headerMapSize == 40 || headerMapSize == 108 || headerMapSize == 124) {
+      fId = 10;
+    } else {
+      throw new FileNotSupported("Файл не поддерживается, это не bmp изображение");
+    }
+    return ((headerMap[fId + 1] & 255) << 8) + headerMap[fId];
   }
 }

@@ -10,7 +10,7 @@ import javafx.concurrent.Task;
 import ru.vedmetskii.tasks.ImageBuilderTask;
 
 /**
- * SaveFileService
+ * ImageBuilderService
  */
 public class ImageBuilderService extends Service<String> {
   private static final Logger LOGGER = LogManager.getLogger();
@@ -37,7 +37,7 @@ public class ImageBuilderService extends Service<String> {
   protected Task<String> createTask() {
     final String _outputFileUrl = getOutputFileUrl();
     final String _inputFileUrl = getInputFileUrl();
-    LOGGER.info("Create task for image");
+    LOGGER.info("Create task for pixel image");
     return new ImageBuilderTask(
         _outputFileUrl,
         _inputFileUrl);

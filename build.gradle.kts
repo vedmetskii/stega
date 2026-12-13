@@ -42,14 +42,14 @@ javafx {
 
 application {
     // Define the main class for the application.
-    mainClass = "ru.vedmetskii.App"
+    mainClass = "ru.vedmetskii.Main"
     applicationDefaultJvmArgs = listOf("--enable-native-access=javafx.graphics")
 }
 
 tasks.jar {
     manifest {
         attributes(
-            "Main-Class" to "ru.vedmetskii.App",
+            "Main-Class" to "ru.vedmetskii.Main",
         )
     }
 }

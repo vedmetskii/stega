@@ -2,7 +2,6 @@ package ru.vedmetskii.controllers;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -98,17 +97,25 @@ public class MainController {
       inputImageViewBytes.setImage(new Image(inputImageBuilder.getValue()));
     });
 
+    inputImageBuilder.setOnFailed(e -> {
+      var exception = inputImageBuilder.getException();
+      var alert = new Alert(AlertType.ERROR);
+      alert.setTitle("Ошибка отоброжения файла наименьших бит");
+      alert.setContentText(exception.getMessage());
+      alert.showAndWait();
+    });
+
     outputImageBuilder.setOnSucceeded(e -> {
       outputImageViewBytes.setImage(new Image(outputImageBuilder.getValue()));
     });
 
-    // outputImageBuilder.setOnFailed(e -> {
-    // var exception = outputImageBuilder.getException();
-    // var alert = new Alert(AlertType.ERROR);
-    // alert.setTitle("Ошибка обработки файла");
-    // alert.setContentText(exception.getMessage());
-    // alert.showAndWait();
-    // });
+    outputImageBuilder.setOnFailed(e -> {
+      var exception = outputImageBuilder.getException();
+      var alert = new Alert(AlertType.ERROR);
+      alert.setTitle("Ошибка отоброжения файла наименьших бит");
+      alert.setContentText(exception.getMessage());
+      alert.showAndWait();
+    });
 
     progressBar.progressProperty().bind(saveFileService.progressProperty());
     saveButton.disableProperty().bind(saveFileService.runningProperty());

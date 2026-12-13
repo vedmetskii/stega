@@ -42,7 +42,7 @@ public class LSB {
       byte secByte = metaInfo[i / 8];
       return getUpdatedByte(b, i, secByte);
     }
-    byte x = (byte) (3 - i / 8);
+    byte x = (byte) (7 - i / 8);
     byte secByte = (byte) ((msgBytesNum >>> (8 * x)) & 0xFF);
     return getUpdatedByte(b, i, secByte);
   }
