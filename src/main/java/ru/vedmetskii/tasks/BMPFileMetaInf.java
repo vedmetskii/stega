@@ -25,11 +25,12 @@ public class BMPFileMetaInf {
 
   public BMPFileMetaInf(String filePath) throws IOException {
     var file = new File(filePath);
-    fileSize = file.length();
 
     if (!file.exists()) {
       throw new FileNotFoundException("Файл " + filePath + " не найден");
     }
+
+    fileSize = file.length();
 
     var fileHeader = new byte[14];
     try (InputStream iStream = new FileInputStream(file)) {

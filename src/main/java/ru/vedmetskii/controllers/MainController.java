@@ -1,4 +1,4 @@
-package ru.vedmetskii;
+package ru.vedmetskii.controllers;
 
 import java.io.File;
 import java.io.IOException;

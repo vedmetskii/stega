@@ -9,20 +9,20 @@ _default:
 
 [doc("Сборка проекта в jar")]
 build:
-  gradle jar
+  ./gradlew jar
 
 [doc("Сборка проекта всего проекта в zip папку")]
 dist:
-  gradle build
+  ./gradlew build
 
 [doc("Запуск проекта")]
 run:
-  gradle run
+  ./gradlew run
 
 [doc("Запуск тестов")]
 test:
-  gradle test
+  ./gradlew test
 
 [doc("Запуск проверок")]
 check:
-  gradle check
+  ./gradlew check

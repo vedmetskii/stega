@@ -27,16 +27,12 @@ public class App extends Application {
   }
 
   private void init(Stage stage) throws IOException {
-    var scene = getScene();
+    Scene scene = FXMLLoader.load(App.class.getResource("/views/main.fxml"));
     stage.setTitle("Stega v0.1.0");
     stage.setHeight(700);
     stage.setWidth(950);
     stage.setResizable(false);
     stage.setScene(scene);
     LOGGER.info("App is initialized");
-  }
-
-  private Scene getScene() throws IOException {
-    return FXMLLoader.load(App.class.getResource("/views/main.fxml"));
   }
 }

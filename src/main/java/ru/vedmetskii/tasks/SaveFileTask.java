@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.function.Supplier;
@@ -16,7 +17,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javafx.concurrent.Task;
-import ru.vedmetskii.alg.Stega;
+import ru.vedmetskii.alg.LSB;
 
 /**
  * SaveFileTask
@@ -42,46 +43,33 @@ public class SaveFileTask extends Task<String> {
     var fileMetaInf = new BMPFileMetaInf(inputFile.toPath().toString());
     var startFile = fileMetaInf.getStartPixelPos();
     max = fileMetaInf.getFileSize();
-    batchSize = Math.max(1, max / 10);
+    batchSize = Math.max(1, max / 50);
 
-    try (OutputStream oStream = new BufferedOutputStream(new FileOutputStream(outputFile));) {
-      Supplier<Stream<Byte>> sByte = () -> {
+    try (InputStream iStream = new BufferedInputStream(new FileInputStream(inputFile));
+        OutputStream oStream = new BufferedOutputStream(new FileOutputStream(outputFile));) {
+      Supplier<Stream<Byte>> sByte = () -> IntStream.generate(() -> {
         try {
-          return getFileAsByteStream();
+          return iStream.read();
         } catch (IOException e) {
           throw new UncheckedIOException(e);
         }
-      };
+      })
+          .takeWhile(b -> b != -1)
+          .mapToObj(b -> (byte) b);
       writeBytesToFileFromStream(
           sByte.get()
               .limit(startFile),
           oStream);
 
       writeBytesToFileFromStream(
-          Stega.tmp(
-              sByte.get(),
-              inputText),
+          new LSB()
+              .hide(sByte.get(), inputText),
           oStream);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
     updateProgress(workDone, max);
     return outputFile.toURI().toString();
-  }
-
-  private Stream<Byte> getFileAsByteStream() throws IOException {
-    var iStream = new BufferedInputStream(new FileInputStream(inputFile));
-    Stream<Byte> sByte = IntStream.generate(() -> {
-      try {
-        return iStream.read();
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-    })
-        .takeWhile(b -> b != -1)
-        .mapToObj(b -> (byte) b);
-    iStream.close();
-    return sByte;
   }
 
   private void writeBytesToFileFromStream(Stream<Byte> input, OutputStream oStream) throws IOException {
