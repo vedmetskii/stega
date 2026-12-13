@@ -9,7 +9,7 @@ _default:
 
 [doc("Сборка проекта в jar")]
 build:
-  ./gradlew jar
+  ./gradlew shadowJar
 
 [doc("Сборка проекта всего проекта в zip папку")]
 dist:
