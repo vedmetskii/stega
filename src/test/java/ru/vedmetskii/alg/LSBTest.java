@@ -70,6 +70,14 @@ public class LSBTest {
 
   private static final Logger LOGGER = LogManager.getLogger();
 
+  /**
+   * Создаёт входной поток носителя из предопределённого массива {@link #input}.
+   *
+   * <p>Массив подобран так, чтобы младший бит каждого байта был предсказуем, а
+   * старшие биты — разнообразны: тест заметит порчу не только младшей позиции.
+   *
+   * @return новый поток из {@code input.length} байтов
+   */
   private static Stream<Byte> createInput() {
     return IntStream
         .range(0, input.length)
@@ -78,6 +86,17 @@ public class LSBTest {
 
   }
 
+  /**
+   * Строит ожидаемый результат встраивания независимой реализацией алгоритма.
+   *
+   * <p>В отличие от {@link LSB}, здесь биты раскладываются прямым обращением к
+   * массиву {@link #inf}, без потоковой обработки. Совпадение двух разных
+   * реализаций и есть суть теста.
+   *
+   * @param iStream байты носителя
+   * @param k       шаг записи: бит сообщения попадает в каждый {@code k}-й байт
+   * @return поток той же длины с ожидаемыми младшими битами
+   */
   private static Stream<Byte> createOutput(Stream<Byte> iStream, int k) {
     List<Byte> res = new ArrayList<Byte>();
     int i = 0;
@@ -92,6 +111,16 @@ public class LSBTest {
     return res.stream();
   }
 
+  /**
+   * Сравнивает два потока байтов поэлементно.
+   *
+   * <p>При первом расхождении в лог уровня {@code DEBUG} пишутся позиция и оба
+   * значения: для LSB важно понять, с какого байта поехала раскладка битов.
+   *
+   * @param a первый поток
+   * @param b второй поток
+   * @return {@code true}, если длины совпадают и все элементы равны
+   */
   private boolean streamsIsEqual(Stream<Byte> a, Stream<Byte> b) {
     List<Byte> aList = a.toList();
     List<Byte> bList = b.toList();
@@ -107,6 +136,13 @@ public class LSBTest {
     return true;
   }
 
+  /**
+   * Прогоняет полный сценарий встраивания для заданного шага {@code k}.
+   *
+   * @param k шаг записи, должен быть не меньше 1
+   * @return {@code true}, если {@link LSB#embed} дал результат, совпадающий с
+   *         эталоном {@link #createOutput}
+   */
   private boolean checkWithK(int k) {
     var iStream = createInput();
     String text = "hello";

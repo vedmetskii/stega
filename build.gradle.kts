@@ -86,12 +86,25 @@ tasks.test {
     }
 }
 
+// Локальные копии element-list для -linkoffline: javadoc не ходит в сеть и сборка
+// не падает, когда интернет недоступен. Сами ссылки по-прежнему ведут на сайты
+// Oracle и OpenJFX; обновлять файлы нужно только при смене версии JDK/JavaFX.
 tasks.javadoc {
+    val javadocLinks = file("gradle/javadoc")
+
     (options as StandardJavadocDocletOptions).apply {
         encoding = "UTF-8"
         charSet = "UTF-8"
+        addBooleanOption("private", true)
         addStringOption("Xdoclint:none", "-quiet")
-        links("https://docs.oracle.com/en/java/javase/25/docs/api/")
-        links("https://openjfx.io/javadoc/25/")
+
+        linksOffline(
+            "https://docs.oracle.com/en/java/javase/25/docs/api/",
+            javadocLinks.resolve("jdk25").absolutePath,
+        )
+        linksOffline(
+            "https://openjfx.io/javadoc/25/",
+            javadocLinks.resolve("javafx25").absolutePath,
+        )
     }
 }
