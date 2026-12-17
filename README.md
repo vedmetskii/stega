@@ -21,7 +21,7 @@ just
 ```bash
 just build
 # или
-./gradlew jar
+./gradlew shadowJar
 ```
 
 ### Запуск проекта
